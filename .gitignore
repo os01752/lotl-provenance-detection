@@ -1,4 +1,9 @@
 data/otrf/json/
-data/otrf/all/
+data/otrf/all
 __pycache__/
 *.pyc
+report/*.aux
+report/*.log
+report/*.blg
+report/*.bbl
+report/*.out

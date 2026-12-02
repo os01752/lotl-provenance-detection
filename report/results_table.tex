@@ -1,14 +1,14 @@
 \begin{table}[t]
-\caption{Detection performance: name-based baseline vs. provenance behaviour score}\label{tab:results}
-\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
-\resizebox{\columnwidth}{!}{\begin{tabular}{lccccc}\toprule
-\textbf{Detector} & \textbf{P} & \textbf{R} & \textbf{F$_1$} & \textbf{FPR} & \textbf{TP/FP/FN/TN}\\\midrule
-\multicolumn{6}{l}{\textit{Linux lab} (ROC-AUC of score = 1.000)}\\
-\quad Name-based baseline & 1.000 & 1.000 & 1.000 & 0.000 & 3/0/0/5\\
-\quad Provenance score $\ge$ 1 & 1.000 & 1.000 & 1.000 & 0.000 & 3/0/0/5\\
-\quad Provenance score $\ge$ 2 & 1.000 & 0.333 & 0.500 & 0.000 & 1/0/2/5\\
-\multicolumn{6}{l}{\textit{Windows pilot} (ROC-AUC of score = 0.961)}\\
-\quad Name-based baseline & 0.882 & 0.938 & 0.909 & 0.053 & 15/2/1/36\\
-\quad Provenance score $\ge$ 1 & 0.938 & 0.938 & 0.938 & 0.026 & 15/1/1/37\\
-\quad Provenance score $\ge$ 2 & 0.929 & 0.812 & 0.867 & 0.026 & 13/1/3/37\\
-\bottomrule\end{tabular}}\end{table}
+\caption{Test A: frozen rule score vs.\ name-only baseline}\label{tab:testA}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}\toprule
+\textbf{Detector} & \textbf{P} & \textbf{R} & \textbf{F$_1$} & \textbf{FPR}\\\midrule
+\multicolumn{5}{l}{\textit{Linux lab, 410 runs} (score ROC-AUC 0.994)}\\
+\quad Name baseline & 0.524 & 0.765 & 0.622 & 0.492\\
+\quad Rule score $\ge$ 1 & 0.944 & 1.000 & 0.971 & 0.042\\
+\quad Rule score $\ge$ 2 & 1.000 & 0.706 & 0.828 & 0.000\\
+\multicolumn{5}{l}{\textit{Windows OTRF held-out, 638 units} (score ROC-AUC 0.626)}\\
+\quad Name baseline & 0.784 & 0.569 & 0.659 & 0.030\\
+\quad Rule score $\ge$ 1 & 0.417 & 0.343 & 0.376 & 0.091\\
+\quad Rule score $\ge$ 2 & 0.368 & 0.069 & 0.116 & 0.022\\
+\bottomrule\end{tabular}\end{table}

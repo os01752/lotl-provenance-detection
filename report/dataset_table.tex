@@ -1,7 +1,8 @@
 \begin{table}[t]
-\caption{Datasets}\label{tab:datasets}\centering\footnotesize
-\resizebox{\columnwidth}{!}{\begin{tabular}{llrrr}\toprule
-\textbf{Dataset} & \textbf{Unit} & \textbf{Benign} & \textbf{Malicious} & \textbf{ATT\&CK IDs}\\\midrule
-Linux lab (auditd) & activity & 5 & 3 & 3\\
-Windows pilot (OTRF Sysmon) & execution unit & 38 & 16 & 10\\
-\bottomrule\end{tabular}}\end{table}
+\caption{Evaluation data (development data excluded)}\label{tab:datasets}\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}\toprule
+\textbf{Dataset} & \textbf{Groups} & \textbf{Benign} & \textbf{Malicious} & \textbf{ATT\&CK}\\\midrule
+Linux lab, auditd & 41 templates & 240 & 170 & 11\\
+\quad of which hard negatives & 12 templates & 120 & -- & --\\
+Windows OTRF, Sysmon & 86 datasets & 536 & 102 & 37\\
+\bottomrule\end{tabular}\end{table}

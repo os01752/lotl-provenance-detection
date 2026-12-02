@@ -1,0 +1,14 @@
+\begin{table}[t]
+\caption{Test B: learned models on names, context, or both. $\Delta$AUC is relative to names, with a 95\% cluster-bootstrap interval}\label{tab:testB}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}\toprule
+\textbf{Features} & \textbf{AUC} & \textbf{F$_1$} & \textbf{FPR} & \textbf{$\Delta$AUC [95\% CI]}\\\midrule
+\multicolumn{5}{l}{\textit{Linux, leave-one-template-out (41 groups)}}\\
+\quad names & 0.826 & 0.668 & 0.371 & --\\
+\quad context & 0.958 & 0.938 & 0.000 & +0.132 [0.002, 0.261]\\
+\quad both & 0.910 & 0.845 & 0.083 & +0.084 [-0.014, 0.176]\\
+\multicolumn{5}{l}{\textit{Windows, leave-one-dataset-out (86 groups)}}\\
+\quad names & 0.938 & 0.794 & 0.034 & --\\
+\quad context & 0.479 & 0.318 & 0.056 & -0.459 [-0.551, -0.361]\\
+\quad both & 0.937 & 0.818 & 0.028 & -0.001 [-0.016, 0.012]\\
+\bottomrule\end{tabular}\end{table}
