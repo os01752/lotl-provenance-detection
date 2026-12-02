@@ -22,7 +22,8 @@
 
 \author{\IEEEauthorblockN{Olaoluwa E. Sipeolu}
 \IEEEauthorblockA{\textit{M.S. Information Technology (Cybersecurity)}\\
-\textit{Georgia Southern University}, Statesboro, GA, USA}}
+\textit{Georgia Southern University}, Statesboro, GA, USA\\
+os01752@georgiasouthern.edu}}
 
 \maketitle
 
@@ -88,7 +89,7 @@ Windows Sysmon events; a Linux dataset of \LinRuns{} runs of
 attack binaries; tests of H1 with the detector frozen before data
 collection, on Linux and on \WinDatasets{} unseen OTRF Windows datasets;
 and an account of where the approach fails, including a Windows result that
-contradicts the pilot in our earlier draft.
+contradicts the 13-dataset pilot used during development.
 
 %=====================================================================
 \section{Literature Review}
@@ -326,9 +327,8 @@ with \WinUnits{} execution units (\WinMal{} malicious, \WinManual{} of them
 labeled by manual review).
 
 \subsection{Performance Metrics}
-We report precision $P=TP/(TP+FP)$, recall $R=TP/(TP+FN)$, $F_1=2PR/(P+R)$,
-false-positive rate $\mathit{FPR}=FP/(FP+TN)$, and the threshold-free
-ROC-AUC. On Linux, FPR is also reported separately on hard negatives and on
+We report precision ($P$), recall ($R$), $F_1$, false-positive rate
+(FPR), and the threshold-free ROC-AUC. On Linux, FPR is also reported separately on hard negatives and on
 other benign runs, since the hard negatives are where H1 is decided.
 
 \subsection{Results Presentation}
@@ -354,8 +354,8 @@ templates were detected in every round although the encoded string changed,
 and the reversed-string and \texttt{openssl} variants were caught by
 lineage (a decoder beside a shell reading a pipe), not by recognizing an
 encoding. On Windows the result reverses: the frozen score reached ROC-AUC
-\WinAUC{}, well below the 0.96 reported on the 13 pilot datasets in our
-draft, and the baseline was more accurate (clustered difference
+\WinAUC{}, well below the 0.96 it reached on the 13 pilot datasets used
+during development, and the baseline was more accurate (clustered difference
 \WinCbAcc{}, CI [\WinCbLo{}, \WinCbHi{}]).
 
 \emph{Test B.} On Linux with each template held out, the context view
