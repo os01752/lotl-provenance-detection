@@ -1,7 +1,7 @@
 #!/bin/bash
 # capture_all.sh (v3) - collect the expanded IT 7178 Linux dataset.
 #
-#   41 activity templates x ROUNDS rounds (default 5) = 205 captures
+#   41 activity templates x ROUNDS rounds (default 10) = 410 captures
 #     24 benign administrative templates, 12 of them "hard negatives" that use
 #        the same binaries as the attacks (crontab, chmod, curl, base64, python, sh)
 #     17 emulated Living-off-the-Land templates mapped to MITRE ATT&CK
@@ -13,11 +13,14 @@
 # lives in /tmp or $HOME and is deleted, and the user's crontab and ~/.bashrc
 # are backed up first and restored at the end (also on Ctrl+C).
 #
-# usage (inside the VM, from ~/lotl):   ./capture_all.sh            (5 rounds)
-#                                       ROUNDS=3 ./capture_all.sh   (fewer)
+# usage (inside the VM, from ~/lotl):   ./capture_all.sh                         (rounds 1-10)
+#                                       ROUNDS=5 ./capture_all.sh                (rounds 1-5)
+#                                       FIRST_ROUND=6 ROUNDS=10 ./capture_all.sh (add rounds 6-10
+#                                                                                 to an earlier run)
 set -u
 cd "$(dirname "$0")"
-ROUNDS=${ROUNDS:-5}
+ROUNDS=${ROUNDS:-10}
+FIRST_ROUND=${FIRST_ROUND:-1}
 OUTDIR=${OUTDIR:-captures_v3}
 mkdir -p "$OUTDIR"
 
@@ -66,12 +69,12 @@ run() {   # run <label> <command string>
   fi
 }
 
-PAYLOADS=("id" "whoami" "uname -a" "hostname" "id; date")
-FILES=("/etc/os-release" "/etc/hostname" "/etc/hosts" "/etc/issue" "/etc/timezone")
-MODES=(755 750 700 744 711)
+PAYLOADS=("id" "whoami" "uname -a" "hostname" "id; date" "uname -r" "id -un" "date; hostname" "uptime" "whoami; id -g")
+FILES=("/etc/os-release" "/etc/hostname" "/etc/hosts" "/etc/issue" "/etc/timezone" "/etc/shells" "/etc/fstab" "/etc/environment" "/etc/host.conf" "/etc/nsswitch.conf")
+MODES=(755 750 700 744 711 755 705 754 715 745)
 
-for r in $(seq 1 "$ROUNDS"); do
-  i=$(( (r-1) % 5 ))
+for r in $(seq "$FIRST_ROUND" "$ROUNDS"); do
+  i=$(( (r-1) % 10 ))
   P=${PAYLOADS[$i]}; F=${FILES[$i]}; M=${MODES[$i]}
   N=$(head -c 3 /dev/urandom | od -An -tx1 | tr -d ' \n')          # random tag
   B64=$(printf '%s' "$P" | base64 | tr -d '\n')
