@@ -30,6 +30,8 @@ src/eval_otrf.py       held-out OTRF loader (excludes the 13 pilot datasets)
 src/hypothesis_test.py names vs context vs both (logistic regression or random forest), grouped CV, cluster bootstrap
 src/evaluate.py        metrics, exact McNemar, clustered accuracy test, timing
 capture/capture_all.sh Linux data collection: 41 templates x 10 rounds
+capture/lotl.rules     auditd rule file (execve/execveat, key lotl_exec)
+capture/capture.sh     single-activity harness used for the 8 development captures
 captures_v3/           the 410 raw auditd logs used for evaluation (2 Dec 2026)
 captures/              8 development captures from the progress report (not evaluated)
 data/otrf/             13 pilot datasets + fetch_all.sh (downloads all 114 OTRF Windows datasets)

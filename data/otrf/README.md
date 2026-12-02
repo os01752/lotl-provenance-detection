@@ -1,8 +1,9 @@
-# OTRF Security Datasets — Windows pilot subset
+# OTRF Security Datasets: development (pilot) subset
 
 13 atomic datasets from the Open Threat Research Forge (OTRF) Security Datasets project
-(https://github.com/OTRF/Security-Datasets), redistributed unmodified for reproducibility of the
-Windows pilot. Each zip holds the host event log (JSON lines) recorded while one ATT&CK technique
+(https://github.com/OTRF/Security-Datasets), redistributed unmodified. These are the pilot
+datasets used while writing the Windows indicators in `src/sysmon.py`, so they are excluded from the
+held-out evaluation (`src/eval_otrf.py`). Each zip holds the host event log (JSON lines) recorded while one ATT&CK technique
 was executed on a lab domain; the notebook uses the Sysmon Event ID 1 (process creation) records.
 
 | dataset | ATT&CK |
@@ -20,6 +21,9 @@ was executed on a lab domain; the notebook uses the Sysmon Event ID 1 (process c
 | psh_mshta_html_application_execution | T1218.005 |
 | schtask_create | T1053.005 |
 | wmic_remote_xsl_jscript | T1220 |
+
+The held-out evaluation uses the other OTRF Windows host datasets, downloaded by `fetch_all.sh`
+into `all/` (not committed; about 60 MB).
 
 Source: Rodriguez, R. and Rodriguez, J., OTRF Security Datasets. Licensed by the original authors;
 see the upstream repository for terms.
