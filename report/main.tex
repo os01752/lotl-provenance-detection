@@ -9,7 +9,10 @@
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 \usepackage{cite}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
+\usepackage{txfonts}  % Times-style math
+\renewcommand{\rmdefault}{ptm}  % Times text, as in the IEEE template
+\renewcommand{\ttdefault}{pcr}  % Courier for code, as in the IEEE template
 \usepackage{graphicx}
 \usepackage{url}
 \usepackage{booktabs}
@@ -189,22 +192,20 @@ GTFOBins~\cite{gtfobins} entries, not learned from data, so every alert can
 be traced to a rule an analyst can read. Two scoring models use them, and
 they differ in what they adapt.
 
-\emph{Rule score (nothing adapts).} The score counts the indicators that
-fire, with equal weights and a threshold $\tau\in\{1,2\}$ fixed in advance:
+\emph{Rule score (nothing adapts).} The score of a graph $G$ is the number of
+indicators that fire, each with equal weight, and $G$ is flagged when the
+score reaches a threshold $\tau$ fixed in advance ($\tau=1$ or 2):
 \begin{equation}
-S(G) = \sum_{k=1}^{K} \mathbf{1}[\phi_k(G)],\qquad \hat{y}(G)=\mathbf{1}[S(G)\ge\tau].
+S(G) = \sum_{k=1}^{K} \phi_k(G), \qquad \text{flag } G \text{ if } S(G)\ge\tau,
 \label{eq:score}
 \end{equation}
-It needs no training data, so it can be evaluated directly on unseen data.
+where $\phi_k(G)$ is 1 if indicator $k$ fires and 0 otherwise. It needs no
+training data, so it can be evaluated directly on unseen data.
 
 \emph{Learned score (weights and threshold adapt).} A logistic regression
-\begin{equation}
-p(y{=}1\mid G)=\sigma\!\left(\mathbf{w}^{\top}\mathbf{x}(G)+b\right)
-\label{eq:lr}
-\end{equation}
-learns a weight for each feature and the bias $b$, which acts as the
-threshold, from labeled training data (L2 penalty, $C{=}1$, class-balanced
-weights). As a check, a random forest (300 trees) replaces it. The learned
+learns a weight for each feature, and with it the decision threshold, from
+labeled training data (default regularization, class-balanced weights). As
+a check, a random forest (300 trees) replaces it. The learned
 models are trained on three views of the same graph: \emph{names}, a bag of
 the binary names in $G$; \emph{context}, the indicators plus structure and
 command-line shape (process count, depth, fan-out, exec edges,
