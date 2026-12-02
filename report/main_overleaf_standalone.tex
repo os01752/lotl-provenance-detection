@@ -2,9 +2,11 @@
 %  IT 7178 Final Paper (IEEE conference format)
 %  Olaoluwa E. Sipeolu, Georgia Southern University
 %
-%  Single-file version for Overleaf: the generated numbers, tables and
-%  bibliography are pasted in. Upload fig_linux_graphs.png and
-%  fig_results.png next to this file.
+%  Single-file version for Overleaf (numbers, tables and bibliography pasted in).
+%  Upload fig_linux_graphs.png and fig_results.png next to this file.
+%  Source: numbers.tex and the *_table.tex files
+%  are written by the executed notebook (LotL_Provenance_Detection.ipynb).
+%  Every result in the text comes from them.
 %=====================================================================
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -100,9 +102,18 @@
 \newcommand{\WinDbothP}{0.865}
 \newcommand{\WinLolbinBenign}{3.0}
 \newcommand{\LinLolbinBenign}{49.2}
-\newcommand{\LatLin}{3.5}
-\newcommand{\LatLinMax}{6.8}
+\newcommand{\LatLin}{3.3}
+\newcommand{\LatLinMax}{6.9}
 \newcommand{\LatWin}{0.02}
+\newcommand{\RobN}{4}
+\newcommand{\RobWins}{4}
+\newcommand{\RobSig}{1}
+\newcommand{\RobCtxMin}{0.875}
+\newcommand{\RobCtxMax}{0.958}
+\newcommand{\RobNamesMin}{0.790}
+\newcommand{\RobNamesMax}{0.844}
+\newcommand{\LotechCtx}{0.883}
+\newcommand{\LotechNames}{0.790}
 
 \begin{document}
 
@@ -124,20 +135,19 @@ belongs to, and its command line) separates attacks from administration
 better than binary names when both use the same tools. Process-creation
 events from Linux \texttt{auditd} and Windows Sysmon are converted into a
 common provenance graph and described by behavioral indicators mapped to
-MITRE ATT\&CK (eleven on Linux, ten on Windows). The indicators were frozen before any evaluation data was collected.
-On \LinRuns{} Linux runs of \LinTemplates{} activity templates, including
+MITRE ATT\&CK, frozen before any evaluation data was collected. On
+\LinRuns{} Linux runs of \LinTemplates{} activity templates, including
 \LinHardRuns{} benign runs built from the same binaries as the attacks, a
 name-only baseline had a false-positive rate of \LinBaseHard{} on those
 hard negatives and the provenance score \LinSoneHard{}, at full recall
-(F$_1$ \LinSoneFone{} vs.\ \LinBaseFone{}). In a direct test with every
-template held out in turn, a model given only context features outperformed
-a model given only names (ROC-AUC \LinCtxAUC{} vs.\ \LinNamesAUC{},
-$\Delta=$~\LinDctx{}, 95\% CI \LinDctxCI{}). On \WinUnits{}
-held-out Windows units from \WinDatasets{} OTRF datasets, where benign
-activity rarely involves LotL binaries, names alone were sufficient and the
-frozen indicators did not generalize (F$_1$ \WinSoneFone{} vs.\
-\WinBaseFone{}). Context helps exactly where the hypothesis says it should,
-and not elsewhere.
+(F$_1$ \LinSoneFone{} vs.\ \LinBaseFone{}). When learned models were tested
+on held-out activity, context features beat binary names in all
+\RobN{} configurations (ROC-AUC \RobCtxMin{}--\RobCtxMax{} vs.\
+\RobNamesMin{}--\RobNamesMax{}), but the difference was statistically
+significant in only \RobSig{} of them. On \WinUnits{} held-out Windows
+units from \WinDatasets{} OTRF datasets, where benign activity rarely
+involves LotL binaries, names alone were sufficient and the frozen
+indicators did not generalize (F$_1$ \WinSoneFone{} vs.\ \WinBaseFone{}).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -158,36 +168,29 @@ the administrators who use those tools legitimately, and false alarms on
 routine work are already a large share of the load on security
 teams~\cite{hassan2019nodoze}.
 
-This paper asks a narrow question. When an attacker and an administrator
+This project asks a narrow question. When an attacker and an administrator
 run the same program, does the surrounding execution context tell them
 apart more reliably than the program's name? We state it as a testable
 hypothesis:
 
 \emph{H1. On activity where benign and malicious work use the same trusted
-binaries, a classifier given only provenance context (lineage, structure,
-and command-line behavior) achieves higher out-of-sample ROC-AUC than a
-classifier given only the names of the binaries that ran.}
+binaries, a detector that uses provenance context (lineage, structure, and
+command-line behavior) separates the two better than one that uses only the
+names of the binaries that ran.}
 
-H1 makes a prediction that could fail, and it also predicts its own limit:
-if benign activity rarely uses LotL binaries, names should already work and
-context has little to add. The contributions are:
-\begin{itemize}
-\item a provenance-graph pipeline that builds the same representation from
-Linux \texttt{auditd} and Windows Sysmon process-creation events, with
-readable indicators mapped to ATT\&CK;
-\item a Linux dataset of \LinRuns{} captured runs of \LinTemplates{}
-templates, with \LinHardT{} hard-negative templates that use the same
-binaries as the \LinMalT{} attack templates;
-\item two tests of H1 with the detector frozen before data collection: a
-fixed rule score against a name baseline, and a grouped comparison of
-learned models on names, context, and both, on Linux and on \WinDatasets{}
-unseen OTRF Windows datasets;
-\item a candid account of where the approach fails, including a Windows
-result that contradicts the pilot reported in our earlier draft.
-\end{itemize}
+H1 is tested in two ways: a fixed rule score against a name baseline, and
+learned models that see only names, only context, or both, scored on
+activity they never saw in training. The contributions are a provenance-graph
+pipeline that builds the same representation from Linux \texttt{auditd} and
+Windows Sysmon events; a Linux dataset of \LinRuns{} runs of
+\LinTemplates{} templates, \LinHardT{} of them hard negatives that use the
+attack binaries; tests of H1 with the detector frozen before data
+collection, on Linux and on \WinDatasets{} unseen OTRF Windows datasets;
+and an account of where the approach fails, including a Windows result that
+contradicts the pilot in our earlier draft.
 
 %=====================================================================
-\section{Related Work and Gap}
+\section{Literature Review}
 
 \subsection{LotL and Command-Line Detection}
 Several detectors classify the command text itself. Hendler et al.\ trained
@@ -198,12 +201,12 @@ learning to enterprise command lines to reduce labeling
 effort~\cite{ongun2021lotl}. These methods judge a command by its text
 alone. They do not see which process launched it or what it went on to do,
 so a benign command and a malicious one that look alike are hard to
-separate. Broader surveys of host and machine-learning intrusion detection
-place this work in context~\cite{bridges2019host,liu2019syscall,liao2013ids,buczak2016survey}.
+separate. Surveys of host and machine-learning intrusion detection give the
+broader context~\cite{bridges2019host,liu2019syscall,liao2013ids,buczak2016survey}.
 
 \subsection{Provenance-Graph Detection}
-Provenance-based intrusion detection models a host as a causal graph of
-processes, files, and sockets~\cite{king2003backtracking,zipperle2023survey,li2021survey}.
+Provenance-based detection models a host as a causal graph of processes,
+files, and sockets~\cite{king2003backtracking,zipperle2023survey,li2021survey}.
 SLEUTH~\cite{hossain2017sleuth} and HOLMES~\cite{milajerdi2019holmes}
 propagate trust and confidentiality tags along information flow and match
 attacker-stage rules, and POIROT~\cite{milajerdi2019poirot} searches the graph
@@ -229,11 +232,11 @@ StreamSpot, UNICORN, ProvDetector & whole-system & anomaly vs.\ learned benign g
 ThreaTrace, KAIROS & whole-system & GNN anomaly detection & which nodes are unusual?\\
 NoDoze, RapSheet & whole-system + EDR alerts & alert ranking by rarity & which alert first?\\
 Command-line classifiers & command text only & supervised text models & is this text malicious?\\
-\textbf{This work} & process creation only & frozen ATT\&CK indicators; logistic regression & does lineage beat the name for the same binary?\\
+\textbf{This work} & process creation only & frozen ATT\&CK indicators; learned weights & does lineage beat the name for the same binary?\\
 \bottomrule\end{tabular}
 \end{table}
 
-\subsection{Gap}
+\subsection{Critical Evaluation and Gap}
 Table~\ref{tab:gap} summarizes the difference. Existing provenance detectors
 ask whether a host is under attack, and to answer it they collect
 whole-system graphs with file and socket events, then apply either
@@ -241,7 +244,7 @@ hand-written information-flow policies or models trained on large benign
 corpora. None of them, to our knowledge, isolates the question that defines
 LotL: when the binary is the same in the benign and the malicious case, does
 its lineage carry the signal, and how much does it add over the name? This
-paper isolates that question. It uses only process-creation events, which
+project isolates that question. It uses only process-creation events, which
 any SOC can collect today with \texttt{auditd} or Sysmon, and it tests the
 question with benign activity built from the same binaries as the attacks,
 a class of negatives that the evaluations above do not report separately.
@@ -252,30 +255,9 @@ detector was frozen before data collection, related samples are kept
 together in cross-validation, and negative results are reported.
 
 %=====================================================================
-\section{Method}
+\section{Research Implementation}
 
-\subsection{Provenance Graphs}
-\emph{Linux.} A kernel audit rule records every program execution:
-\begin{center}\small
-\texttt{-a always,exit -F arch=b64 -S execve,execveat -k lotl\_exec}
-\end{center}
-Each successful \texttt{execve} becomes a node holding the process ID, image
-path, and argument list. When a process replaces its own image (bash running
-the last command of a script), the new execution keeps the same PID and is
-linked by an \emph{exec} edge, so a chain such as \texttt{bash}$\to$\texttt{sh}
-is not lost. Every other process links to the latest execution of its
-parent PID through a \emph{fork} edge. Failed \texttt{execve} calls, which a
-shell produces while searching its path, are dropped, and only the subtree
-under the activity's own \texttt{bash -c} root is kept, which removes the
-capture harness from the graph (Fig.~\ref{fig:linux}).
-
-\emph{Windows.} Sysmon Event ID~1 gives each process and its parent a GUID,
-which defines the edges directly. The unit of analysis is an
-\emph{execution unit}: a process whose parent started before the recording,
-with all of its descendants, and the parent kept as a context node. The
-parent is often the most telling part, as when \texttt{WmiPrvSE} starts
-\texttt{net.exe}.
-
+\subsection{Approach and Methodology}
 \begin{table*}[!t]
 \caption{Behavioral indicators $\phi_k$ and their platform-specific signals (frozen before evaluation)}
 \label{tab:indicators}
@@ -297,17 +279,18 @@ Account manipulation & T1136 & (not used) & \texttt{net user /add}, admin group 
 \end{tabular}
 \end{table*}
 
-\subsection{Indicators and Scoring Models}
-The indicators in Table~\ref{tab:indicators} were written from ATT\&CK
-technique descriptions~\cite{strom2018attack} and GTFOBins~\cite{gtfobins}
-entries, not learned from data, so every alert can be traced to a rule an
-analyst can read. Two scoring models use them, and they differ in what they
-adapt.
+Telemetry is turned into one provenance graph per activity, eleven Linux
+and ten Windows indicators (Table~\ref{tab:indicators}) are evaluated on the
+graph, and a scoring model makes the decision. The indicators were written
+from ATT\&CK technique descriptions~\cite{strom2018attack} and
+GTFOBins~\cite{gtfobins} entries, not learned from data, so every alert can
+be traced to a rule an analyst can read. Two scoring models use them, and
+they differ in what they adapt.
 
-\emph{Rule score (nothing adapts).} The score counts the indicators that fire,
-with equal weights and a threshold $\tau\in\{1,2\}$ fixed in advance:
+\emph{Rule score (nothing adapts).} The score counts the indicators that
+fire, with equal weights and a threshold $\tau\in\{1,2\}$ fixed in advance:
 \begin{equation}
-S(G) = \sum_{k=1}^{K} \mathbf{1}[\phi_k(G)],\qquad \hat{y}(G)=\mathbf{1}[S(G)\ge\tau],
+S(G) = \sum_{k=1}^{K} \mathbf{1}[\phi_k(G)],\qquad \hat{y}(G)=\mathbf{1}[S(G)\ge\tau].
 \label{eq:score}
 \end{equation}
 It needs no training data, so it can be evaluated directly on unseen data.
@@ -318,55 +301,120 @@ p(y{=}1\mid G)=\sigma\!\left(\mathbf{w}^{\top}\mathbf{x}(G)+b\right)
 \label{eq:lr}
 \end{equation}
 learns a weight for each feature and the bias $b$, which acts as the
-threshold, from labeled training groups (L2 penalty, $C{=}1$, class-balanced
-weights). This model is used to test H1, by training it on three views of
-the same graph: \emph{names}, a bag of the binary names in $G$;
-\emph{context}, the indicators plus structure and command-line shape
-(process count, depth, fan-out, exec edges, shell-spawns-shell, command
-length and entropy; on Windows only count and depth), with no name
-features; and \emph{both}.
+threshold, from labeled training data (L2 penalty, $C{=}1$, class-balanced
+weights). As a check, a random forest (300 trees) replaces it. The learned
+models are trained on three views of the same graph: \emph{names}, a bag of
+the binary names in $G$; \emph{context}, the indicators plus structure and
+command-line shape (process count, depth, fan-out, exec edges,
+shell-spawns-shell, command length and entropy; on Windows only count and
+depth), with no name features; and \emph{both}.
 
 \emph{Baseline.} The baseline flags $G$ if any process other than the
 launching shell has a name on a list of LotL-capable binaries (shells,
-interpreters, decoders, downloaders, \texttt{chmod}, \texttt{crontab},
-\texttt{systemctl}; on Windows, proxy LOLBins, script hosts, \texttt{net},
-\texttt{whoami}, and similar). This is what a name signature does.
+interpreters, decoders, downloaders, \texttt{chmod}, \texttt{crontab}; on
+Windows, proxy LOLBins, script hosts, \texttt{net}, \texttt{whoami}, and
+similar). This is what a name signature does.
 
-\subsection{Evaluation Protocol}
-\emph{Freeze.} The detector code was last changed on 6~November 2026 and was
-frozen in commit \texttt{69aa4fe} on 2~December at 08:21. The Linux
-evaluation runs were recorded the same day between 09:45 and 10:17. The
-eight Linux captures and 13 OTRF datasets used while writing the indicators
-are excluded from every result below.
+\emph{Evaluation protocol.} The detector code was last changed on
+6~November 2026 and frozen in commit \texttt{69aa4fe} on 2~December at
+08:21; the Linux evaluation runs were recorded the same day between 09:45
+and 10:17. The eight Linux captures and 13 OTRF datasets used while writing
+the indicators are excluded from every result. \emph{Test A} compares the
+rule score with the baseline using an exact McNemar
+test~\cite{mcnemar1947,dietterich1998tests} and, because runs of one
+template are not independent, an accuracy difference with a 95\% interval
+from a cluster bootstrap that resamples whole
+groups~\cite{field2007bootstrap}. \emph{Test B} compares the three learned
+views with grouped cross-validation, so a model is always scored on
+activity it never saw: leave-one-template-out on Linux, the stricter
+leave-one-technique-out (all templates of an ATT\&CK technique held out
+together), and leave-one-dataset-out on Windows. AUC differences are tested
+with a paired cluster bootstrap (2,000 resamples). H1 is supported by Test
+B if context exceeds names with an interval that excludes zero.
 
-\emph{Test A} compares the rule score with the baseline on each platform.
-Paired decisions are compared with an exact McNemar
-test~\cite{mcnemar1947,dietterich1998tests}. Because runs of one template
-(or units of one dataset) are not independent, we also report the accuracy
-difference with a 95\% interval from a cluster bootstrap that resamples whole
-groups~\cite{field2007bootstrap}.
+\subsection{System and Workflow Design}
+\emph{Linux graphs.} A kernel audit rule records every program execution:
+\begin{center}\small
+\texttt{-a always,exit -F arch=b64 -S execve,execveat -k lotl\_exec}
+\end{center}
+Each successful \texttt{execve} becomes a node holding the process ID, image
+path, and argument list. When a process replaces its own image (bash running
+the last command of a script), the new execution keeps the same PID and is
+linked by an \emph{exec} edge, so a chain such as \texttt{bash}$\to$\texttt{sh}
+is not lost. Every other process links to the latest execution of its
+parent PID through a \emph{fork} edge. Failed \texttt{execve} calls are
+dropped, and only the subtree under the activity's own \texttt{bash -c}
+root is kept, which removes the capture harness (Fig.~\ref{fig:linux}).
 
-\emph{Test B} is the direct test of H1. The three learned models are scored
-with grouped cross-validation: leave-one-template-out on Linux, so a model
-is always tested on an activity it never saw, and leave-one-dataset-out on
-Windows. The difference in ROC-AUC between two models is tested with a
-paired cluster bootstrap over groups (2,000 resamples). H1 is supported if
-the context model's AUC exceeds the names model's AUC with an interval that
-excludes zero.
+\emph{Windows graphs.} Sysmon Event ID~1 gives each process and its parent a
+GUID, which defines the edges directly. The unit of analysis is an
+\emph{execution unit}: a process whose parent started before the recording,
+with all of its descendants, and the parent kept as a context node, since
+it is often the most telling part (\texttt{WmiPrvSE} starting
+\texttt{net.exe}).
 
-We report precision $P$, recall $R$, $F_1$, and false-positive rate
-$\mathit{FPR}=FP/(FP+TN)$, and, for the Linux data, FPR separately on hard
-negatives and on other benign runs.
+\subsection{Tools and Technologies}
+\emph{Linux lab.} Ubuntu Server 26.04 (ARM64) runs in a UTM virtual machine
+on an Apple-silicon laptop. The script \texttt{capture\_all.sh} runs
+\LinTemplates{} templates for \LinRounds{} rounds, saving each run's audit
+records with \texttt{ausearch}. Every round changes the payload command,
+the file read, the permission mode, and a random file-name tag. The
+\LinBenignT{} \emph{benign} templates are routine administration such as
+disk usage, service status, log search, and backups. The \LinHardT{}
+\emph{hard-negative} templates are benign tasks built from the attack
+binaries: downloading a file with \texttt{curl} and reading it, running a
+home-directory script after \texttt{chmod}, decoding base64 to a file, a
+Python script that calls \texttt{subprocess}, listing the crontab, nested
+shells, and work in \texttt{/tmp}. The \LinMalT{} \emph{attack} templates
+emulate \LinTech{} ATT\&CK techniques following Atomic Red
+Team~\cite{atomicredteam} and GTFOBins: six obfuscation variants, download
+and execute with \texttt{curl} and Python, interpreter-spawned shells, cron
+and \texttt{.bashrc} persistence, a fake \texttt{kworker}, history clearing,
+a discovery script, and execution from hidden paths. Payloads are harmless
+(\texttt{id}, \texttt{whoami}, \texttt{uname}).
+
+\emph{Windows data.} All Windows host datasets of the OTRF Security
+Datasets~\cite{otrf2020datasets} were downloaded. Ground truth comes from
+each dataset's own metadata, which records the attacker's commands and
+agent process: a unit is malicious if it contains the agent process
+(matched on host, PID, and image), a child of it, or a recorded operator
+command. Activity the metadata does not describe, such as payload binaries
+and web shells, was labeled by reviewing process chains without looking at
+detector output.
+
+Analysis is in Python (\texttt{networkx}, \texttt{pandas},
+\texttt{scikit-learn}). The notebook, capture scripts, raw logs, and the
+commit history documenting the freeze are public at
+\url{https://github.com/os01752/lotl-provenance-detection}.
+
+\subsection{Challenges Encountered}
+The original VM's password was lost, so the evaluation data was collected
+on a fresh VM with the same OS and audit rule. The first collection script
+produced empty files because \texttt{ausearch}, when run from a script,
+reads standard input instead of the audit log unless \texttt{--input-logs}
+is given. OTRF process IDs are stored as text and PIDs are reused after
+reboots, so agent matching had to compare host, PID, and image name. The
+first manual review filtered out units under \texttt{WmiPrvSE}; a second
+pass added three such units. Splunk's Attack Data was rejected for Linux
+because its \texttt{auditd} files lack parent process IDs.
 
 %=====================================================================
-\section{Experimental Setup}
+\section{Experimental Results}
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig_linux_graphs.png}
+\includegraphics[width=0.9\textwidth]{fig_linux_graphs.png}
 \caption{Provenance graphs from the Linux evaluation set (round 1). Top: benign hard negatives that use \texttt{curl}, \texttt{chmod}, and \texttt{base64 -d}. Bottom: attacks with the same binaries. The name baseline flags all six. The attacks differ in lineage: a hidden file in \texttt{/tmp} is executed and spawns the payload, or decoded data is piped into \texttt{sh}.}
 \label{fig:linux}
 \end{figure*}
 
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_results.png}
+\caption{(a), (b) Out-of-group ROC curves of the three logistic-regression views; markers show the fixed operating points of the name baseline and the rule score. (c) Linux recall and false-positive rates of the two fixed detectors, with hard negatives separated from other benign runs.}
+\label{fig:results}
+\end{figure*}
+
+\subsection{Experiment Setup}
 \begin{table}[t]
 \caption{Evaluation data (development data excluded)}\label{tab:datasets}\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lrrrr}\toprule
@@ -375,61 +423,21 @@ Linux lab, auditd & 41 templates & 240 & 170 & 11\\
 \quad of which hard negatives & 12 templates & 120 & -- & --\\
 Windows OTRF, Sysmon & 86 datasets & 536 & 102 & 37\\
 \bottomrule\end{tabular}\end{table}
+Table~\ref{tab:datasets} summarizes the evaluation data. The Linux set has
+\LinRuns{} runs (\LinExecs{} \texttt{execve} records; \LinMeanProc{}
+processes per task graph on average). For Windows, 114 OTRF folders were
+downloaded; after removing the 13 pilot datasets, six without metadata, and
+eight without Sysmon process-creation events, \WinDatasets{} datasets remain
+with \WinUnits{} execution units (\WinMal{} malicious, \WinManual{} of them
+labeled by manual review).
 
-\emph{Linux lab.} Data was collected in an Ubuntu Server 26.04 (ARM64)
-virtual machine under UTM on an Apple-silicon laptop, with the audit rule
-above. The script \texttt{capture\_all.sh} runs \LinTemplates{} templates
-for \LinRounds{} rounds. Every round changes the payload command, the file
-read, the permission mode, and a random file-name tag, so the runs of a
-template are not identical. The templates fall into three groups
-(Table~\ref{tab:datasets}). The \LinBenignT{} \emph{benign} templates are
-routine administration such as disk usage, service status, log search, and
-backups. The \LinHardT{} \emph{hard-negative} templates are benign tasks
-built from the attack binaries: downloading a file with \texttt{curl} and
-reading it, writing a script to the home directory and running it after
-\texttt{chmod}, decoding base64 to a file, running a Python script that
-calls \texttt{subprocess}, listing the crontab, nested shells, and work in
-\texttt{/tmp}. The \LinMalT{} \emph{attack} templates emulate
-\LinTech{} ATT\&CK techniques following Atomic Red Team~\cite{atomicredteam}
-and GTFOBins: six obfuscation variants (hex, reversed string, octal escapes,
-two base64 decoders, base64 to file), download and execute with
-\texttt{curl} and Python, interpreter-spawned shells, cron and
-\texttt{.bashrc} persistence, masquerading as \texttt{kworker}, history
-clearing, a discovery script, and execution from hidden paths. Payloads are
-harmless (\texttt{id}, \texttt{whoami}, \texttt{uname}), and the script
-backs up and restores the crontab and \texttt{.bashrc}. The \LinRuns{} logs
-contain \LinExecs{} \texttt{execve} records; the task graphs hold
-\LinMeanProc{} processes on average. The VM is a fresh install with the same
-OS and audit rule as the one used for the earlier draft.
+\subsection{Performance Metrics}
+We report precision $P=TP/(TP+FP)$, recall $R=TP/(TP+FN)$, $F_1=2PR/(P+R)$,
+false-positive rate $\mathit{FPR}=FP/(FP+TN)$, and the threshold-free
+ROC-AUC. On Linux, FPR is also reported separately on hard negatives and on
+other benign runs, since the hard negatives are where H1 is decided.
 
-\emph{Windows OTRF.} All Windows host datasets of the OTRF Security
-Datasets~\cite{otrf2020datasets} were downloaded (114 folders). After
-removing the 13 pilot datasets, six without metadata, and eight without
-Sysmon process-creation events, \WinDatasets{} datasets remain, yielding
-\WinUnits{} execution units across \WinTech{} techniques. Ground truth comes
-from each dataset's own metadata, which records the attacker's commands and
-agent process. A unit is malicious if it contains the agent process (matched
-on host, PID, and image), a child of it, or a recorded operator command.
-Activity the metadata does not describe, such as payload binaries and web
-shells, was labeled by reviewing process chains without looking at detector
-output (\WinManual{} units). A second review pass added three units under
-\texttt{WmiPrvSE} that the first pass had filtered out. This gives
-\WinMal{} malicious and \WinBen{} benign units.
-
-All code is Python (\texttt{networkx}, \texttt{pandas},
-\texttt{scikit-learn}). The notebook, capture scripts, raw logs, and the
-commit history that documents the freeze are public at
-\url{https://github.com/os01752/lotl-provenance-detection}.
-
-%=====================================================================
-\section{Results}
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{fig_results.png}
-\caption{(a), (b) Out-of-group ROC curves of the three learned models; markers show the fixed operating points of the name baseline and the rule score. (c) Linux recall and false-positive rates of the two fixed detectors, with hard negatives separated from other benign runs.}
-\label{fig:results}
-\end{figure*}
-
+\subsection{Results Presentation}
 \begin{table}[t]
 \caption{Test A: frozen rule score vs.\ name-only baseline}\label{tab:testA}
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
@@ -444,33 +452,6 @@ commit history that documents the freeze are public at
 \quad Rule score $\ge$ 1 & 0.417 & 0.343 & 0.376 & 0.091\\
 \quad Rule score $\ge$ 2 & 0.368 & 0.069 & 0.116 & 0.022\\
 \bottomrule\end{tabular}\end{table}
-
-\subsection{Test A: Rule Score vs.\ Name Baseline}
-Table~\ref{tab:testA} gives both platforms. On Linux the baseline reached
-recall \LinBaseR{} but had an FPR of \LinBaseHard{} on hard negatives and
-\LinBaseOrd{} on the other benign runs, since backups and service checks
-also call binaries on its list. The rule score at $\tau{=}1$ detected
-every attack run with an FPR of \LinSoneFPR{}, and its only false positives
-were the ten runs of one hard-negative template, where the base64 string
-being decoded triggers the obfuscation indicator. At $\tau{=}2$ it produced
-no false positives but missed the five templates that fire a single
-indicator (cron and \texttt{.bashrc} persistence, two Python templates, and
-history clearing). The rule score was correct on \LinMcC{} runs where the baseline
-was wrong and never the reverse (McNemar $p=\LinMcP$). The more conservative
-template-clustered bootstrap gives an accuracy gain of \LinCbAcc{} (95\% CI
-[\LinCbLo{}, \LinCbHi{}]).
-
-On Windows the result reverses. The frozen score reached ROC-AUC \WinAUC{},
-well below the 0.96 we reported on the 13 pilot datasets in our draft, and
-the baseline was more accurate (clustered difference \WinCbAcc{}, CI
-[\WinCbLo{}, \WinCbHi{}]). Most score false positives came from the encoded
-token indicator firing on system binaries with long hexadecimal arguments,
-such as \texttt{consent.exe} and \texttt{SearchProtocolHost}. Most misses
-were discovery commands run by the attacker's PowerShell agent
-(\texttt{whoami}, \texttt{net user}, \texttt{sc}), which no indicator covers
-but which are on the baseline's name list, and payload executables started
-from Explorer.
-
 \begin{table}[t]
 \caption{Test B: learned models on names, context, or both. $\Delta$AUC is relative to names, with a 95\% cluster-bootstrap interval}\label{tab:testB}
 \centering\footnotesize\setlength{\tabcolsep}{3.5pt}
@@ -485,80 +466,97 @@ from Explorer.
 \quad context & 0.479 & 0.318 & 0.056 & -0.459 [-0.551, -0.361]\\
 \quad both & 0.937 & 0.818 & 0.028 & -0.001 [-0.016, 0.012]\\
 \bottomrule\end{tabular}\end{table}
+\begin{table}[t]
+\caption{Robustness of Test B: ROC-AUC by model and held-out unit (number of groups)}\label{tab:robust}
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llccc}\toprule
+\textbf{Model} & \textbf{Held out} & \textbf{Names} & \textbf{Context} & \textbf{$\Delta$ [95\% CI]}\\\midrule
+LR & Linux template (41) & 0.826 & 0.958 & +0.132 [0.002, 0.261]\\
+LR & Linux technique (35) & 0.790 & 0.883 & +0.093 [-0.121, 0.284]\\
+RF & Linux template (41) & 0.844 & 0.948 & +0.104 [-0.022, 0.233]\\
+RF & Linux technique (35) & 0.796 & 0.875 & +0.079 [-0.140, 0.280]\\
+RF & Windows dataset (86) & 0.938 & 0.637 & -0.300 [-0.396, -0.202]\\
+\bottomrule\end{tabular}\end{table}
+Table~\ref{tab:testA} gives Test A, Table~\ref{tab:testB} the main Test B
+comparison, and Table~\ref{tab:robust} the Test B robustness checks.
+Fig.~\ref{fig:results} shows the ROC curves and the hard-negative rates.
 
-\subsection{Test B: Names vs.\ Context}
-Table~\ref{tab:testB} and Fig.~\ref{fig:results}(a,b) give the direct test.
-On Linux, with each template held out, the context model reached ROC-AUC
-\LinCtxAUC{} against \LinNamesAUC{} for names, a difference of
-\LinDctx{} (95\% CI \LinDctxCI{}, $p=$~\LinDctxP{}). H1 is supported, with
-the caveat that the lower end of the interval is close to zero. At the 0.5
+\subsection{Comparative Analysis}
+\emph{Test A.} On Linux the baseline reached recall \LinBaseR{} but had an
+FPR of \LinBaseHard{} on hard negatives and \LinBaseOrd{} on the other
+benign runs. The rule score at $\tau{=}1$ detected every attack run with an
+FPR of \LinSoneFPR{}; its only false positives were the ten runs of one
+hard-negative template, where the base64 string being decoded triggers the
+obfuscation indicator. At $\tau{=}2$ it had no false positives but missed
+the five templates that fire a single indicator. The rule score was correct
+on \LinMcC{} runs where the baseline was wrong and never the reverse
+(McNemar $p=\LinMcP$); the template-clustered bootstrap gives an accuracy
+gain of \LinCbAcc{} (95\% CI [\LinCbLo{}, \LinCbHi{}]). All six obfuscation
+templates were detected in every round although the encoded string changed,
+and the reversed-string and \texttt{openssl} variants were caught by
+lineage (a decoder beside a shell reading a pipe), not by recognizing an
+encoding. On Windows the result reverses: the frozen score reached ROC-AUC
+\WinAUC{}, well below the 0.96 reported on the 13 pilot datasets in our
+draft, and the baseline was more accurate (clustered difference
+\WinCbAcc{}, CI [\WinCbLo{}, \WinCbHi{}]).
+
+\emph{Test B.} On Linux with each template held out, the context view
+reached ROC-AUC \LinCtxAUC{} against \LinNamesAUC{} for names
+($\Delta=$~\LinDctx{}, 95\% CI \LinDctxCI{}, $p=$~\LinDctxP{}). At the 0.5
 threshold the names model had an FPR of \LinNamesHard{} on hard negatives
-and the context model \LinCtxHard{}. Adding names to context lowered the AUC to
-\LinBothAUC{}: a held-out hard negative shares its binaries with attacks
-seen in training, so the name weights likely pull it toward the malicious
-class. The
-largest learned weights were for persistence, execution from \texttt{/tmp},
-hidden paths, an interpreter spawning a shell, and a shell reading from a
-pipe, which is the lineage the hypothesis is about.
+and the context model \LinCtxHard{}. Context had the higher AUC in all
+\RobN{} Linux configurations of Table~\ref{tab:robust}, but the interval
+excluded zero only in this one; under leave-one-technique-out the
+logistic-regression gap shrank to \LotechCtx{} vs.\ \LotechNames{}. On
+Windows the names view reached \WinNamesAUC{} and context alone
+\WinCtxAUC{}; adding context to names changed the AUC by \WinDboth{} (CI
+\WinDbothCI{}).
 
-On Windows the names model reached \WinNamesAUC{} and context alone
-\WinCtxAUC{}. Adding context to names changed the AUC by \WinDboth{} (CI
-\WinDbothCI{}), so context added nothing measurable. This is the outcome H1
-predicts for data without hard negatives: only \WinLolbinBenign{}\% of
-benign OTRF units contain a LotL binary name, against
-\LinLolbinBenign{}\% of benign Linux runs, so on OTRF the name is already a
-clean signal.
+\subsection{Interpretation of Results}
+On Linux, where benign work uses the same binaries as the attacks, the
+evidence supports H1. The fixed rule score separated attacks from hard
+negatives far better than names, with an interval well away from zero, and
+every learned comparison pointed the same way. The learned comparisons are
+weaker evidence: with only 35 to 41 groups, three of the four intervals
+include zero, so they show a consistent direction rather than a
+statistically established gain. Adding names to context lowered the AUC to
+\LinBothAUC{}, likely because a held-out hard negative shares its binaries
+with attacks seen in training. The largest learned weights were for
+persistence, execution from \texttt{/tmp}, hidden paths, an interpreter
+spawning a shell, and a shell reading from a pipe.
 
-\subsection{Obfuscation and Cost}
-All six obfuscation templates were detected in every round at $\tau{=}2$,
-although the encoded string changed each round. Detection did not depend on
-recognizing the encoding: the reversed-string and \texttt{openssl} variants
-contain no long encoded token and were caught because a decoder sat beside
-a shell reading from a pipe. Building the graph and computing features took
-a median of \LatLin{}~ms per Linux run (maximum \LatLinMax{}~ms) on the
-laptop.
+The Windows data does not test H1 well, because H1 concerns benign and
+malicious use of the same binaries, and only \WinLolbinBenign{}\% of benign
+OTRF units contain a LotL binary name, against \LinLolbinBenign{}\% of
+benign Linux runs. There the name is already a clean signal. The frozen
+Windows indicators also generalized poorly: most false positives came from
+the encoded-token indicator on system binaries with long hexadecimal
+arguments (\texttt{consent.exe}, \texttt{SearchProtocolHost}), and most
+misses were discovery commands (\texttt{whoami}, \texttt{net user},
+\texttt{sc}) that no indicator covers but the name list includes. Building
+a graph and its features took a median of \LatLin{}~ms per Linux run.
 
-\subsection{Interpretation}
-The two platforms agree once the data is described correctly. Where benign
-work uses the same binaries as attacks, the name carries little
-information and the lineage carries most of it; where benign work rarely
-touches those binaries, the name is enough. The Windows result also shows a
-practical cost of hand-written indicators: rules tuned on 13 datasets did
-not transfer to 86 others, while the learned names model did. The two
-approaches are complementary. The name list catches rare
-binaries such as \texttt{whoami}, and lineage separates the common
-ones.
-
-%=====================================================================
-\section{Threats to Validity}
-\emph{Construct.} The Linux attack and hard-negative templates were written
-by the author, who also wrote the indicators. Freezing the detector before
-collection prevents tuning on the evaluation runs, but it does not make the
-templates independent of the indicators, so the Linux separation is partly
-by design. The held-out OTRF test, where the indicators did poorly, is the
-check on this. \emph{Internal.} The ten runs of a template differ in
-payload and file but share structure, which is why every interval is
-computed over templates rather than runs. Windows labels rely partly on
-manual review of \WinManual{} units. \emph{External.} The Linux data comes
-from one VM and one user over half an hour, with no background workload,
-and OTRF datasets are short lab recordings. Real hosts have far more
-benign variety, and an attacker who knows the indicators can avoid
-\texttt{/tmp}, dot paths, and pipes into shells.
+These results have clear limits. The Linux attack and hard-negative
+templates were written by the author, who also wrote the indicators; the
+freeze prevents tuning on the evaluation runs but does not make the
+templates independent, so the Linux separation is partly by design. The
+Linux data comes from one VM, one user, and no background workload, and
+Windows labels rely partly on manual review.
 
 %=====================================================================
 \section{Conclusion}
-This paper tested whether provenance context separates LotL attacks from
+This project tested whether provenance context separates LotL attacks from
 administration better than binary names. With the detector frozen before
-data collection, the answer was yes on Linux, where \LinHardRuns{} benign
-runs used the attack binaries: the rule score cut the false-positive rate on those runs from \LinBaseHard{} to \LinSoneHard{} at full recall, and a model
-using only context outperformed a model using only names under
-leave-one-template-out testing. On \WinDatasets{} unseen Windows datasets
-the answer was no, because their benign activity rarely involves LotL
-binaries and the hand-written indicators did not transfer. Future work
-should test the hypothesis on enterprise telemetry with real administrator
-activity, combine name and lineage features with weights learned per
-environment, and add Sysmon event types beyond process creation so that
-injection and discovery leave a trace in the graph.
+data collection, the Linux results support the hypothesis: on
+\LinHardRuns{} benign runs that used the attack binaries, the rule score
+cut the false-positive rate from \LinBaseHard{} to \LinSoneHard{} at full
+recall, and learned models on context beat names in every configuration,
+though significantly in only one. On \WinDatasets{} unseen Windows datasets,
+whose benign activity rarely uses LotL binaries, names were sufficient and
+the hand-written indicators did not transfer. Future work should test the
+hypothesis on enterprise telemetry with real administrator activity and
+more activity types, combine name and lineage features, and add Sysmon
+event types beyond process creation.
 
 \section*{Acknowledgment}
 Generative AI tools were used to help write analysis code and edit the

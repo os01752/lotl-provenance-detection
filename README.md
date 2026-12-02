@@ -9,11 +9,13 @@ binary names alone.
 
 **Result in one paragraph.** On 410 Linux `auditd` runs of 41 templates, including 120 benign runs
 built from the same binaries as the attacks, a name-only baseline had a false-positive rate of 0.733 on
-those hard negatives and the frozen provenance score 0.083 at full recall (F1 0.971 vs 0.622). With each
-template held out in turn, a logistic regression on context features beat one on binary names
-(ROC-AUC 0.958 vs 0.826, difference 0.132, 95% cluster-bootstrap CI [0.002, 0.261]). On 638 held-out
-Windows units from 86 OTRF datasets, where benign activity rarely involves LotL binaries, names alone
-were sufficient and the frozen Windows indicators did not generalize. All numbers come from the
+those hard negatives and the frozen provenance score 0.083 at full recall (F1 0.971 vs 0.622). Learned
+models tested on held-out activity favored context over names in all four configurations (logistic regression
+and random forest, leave-one-template-out and leave-one-technique-out; ROC-AUC 0.875-0.958 vs 0.790-0.844),
+but the 95% cluster-bootstrap interval excluded zero only for logistic regression with leave-one-template-out
+(0.958 vs 0.826, CI [0.002, 0.261]). On 638 held-out Windows units from 86 OTRF datasets, where benign
+activity rarely involves LotL binaries, names alone were sufficient and the frozen Windows indicators did not
+generalize. All numbers come from the
 executed notebook.
 
 ## Repository layout
@@ -25,7 +27,7 @@ src/provenance.py      Linux auditd parser, provenance graphs, 11 indicators, na
 src/sysmon.py          Windows Sysmon EID 1 parser, execution units, 10 indicators, baseline (frozen)
 src/otrf_labels.py     OTRF ground truth from adversary_view metadata + manual review list
 src/eval_otrf.py       held-out OTRF loader (excludes the 13 pilot datasets)
-src/hypothesis_test.py names vs context vs both, grouped CV, cluster bootstrap
+src/hypothesis_test.py names vs context vs both (logistic regression or random forest), grouped CV, cluster bootstrap
 src/evaluate.py        metrics, exact McNemar, clustered accuracy test, timing
 capture/capture_all.sh Linux data collection: 41 templates x 10 rounds
 captures_v3/           the 410 raw auditd logs used for evaluation (2 Dec 2026)

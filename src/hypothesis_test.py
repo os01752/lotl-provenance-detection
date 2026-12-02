@@ -1,7 +1,8 @@
 """
 hypothesis_test.py - does execution context add information beyond binary names?
 
-Three logistic-regression models with identical settings, each given one view
+Three models with identical settings (logistic regression by default, or a
+random forest with model="rf"), each given one view
 of a unit's provenance graph:
   * names    : which binaries occur (bag of process image names)
   * context  : behavioural indicators + structural features (no names)
@@ -16,6 +17,7 @@ independent.
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction import DictVectorizer
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score, precision_recall_fscore_support
 from sklearn.model_selection import LeaveOneGroupOut, GroupKFold
@@ -35,7 +37,7 @@ def name_bag(g, exclude_context=True, strip=(".exe",)):
     return out
 
 
-def grouped_scores(X_dicts, y, groups, n_splits=None, seed=0):
+def grouped_scores(X_dicts, y, groups, n_splits=None, seed=0, model="lr"):
     """Out-of-group predicted probabilities for a list of feature dicts."""
     y = np.asarray(y); groups = np.asarray(groups)
     cv = LeaveOneGroupOut() if n_splits is None else GroupKFold(n_splits=n_splits)
@@ -45,7 +47,10 @@ def grouped_scores(X_dicts, y, groups, n_splits=None, seed=0):
             p[te] = y[tr].mean(); continue
         vec = DictVectorizer(sparse=True)
         Xtr = vec.fit_transform([X_dicts[i] for i in tr]); Xte = vec.transform([X_dicts[i] for i in te])
-        clf = LogisticRegression(C=1.0, class_weight="balanced", max_iter=2000, random_state=seed)
+        if model == "rf":
+            clf = RandomForestClassifier(n_estimators=300, min_samples_leaf=2, class_weight="balanced", random_state=seed)
+        else:
+            clf = LogisticRegression(C=1.0, class_weight="balanced", max_iter=2000, random_state=seed)
         clf.fit(Xtr, y[tr]); p[te] = clf.predict_proba(Xte)[:, 1]
     return p
 
@@ -75,14 +80,14 @@ def summarize(y, p, thr=0.5):
                 F1=round(f1, 3), FPR=round(fp / max(fp + tn, 1), 3))
 
 
-def run(features_df, graphs, unit_col, group_col, context_cols, n_splits=None):
+def run(features_df, graphs, unit_col, group_col, context_cols, n_splits=None, model="lr"):
     """Return (table, predictions, comparisons) for names / context / both."""
     y = (features_df["label"] == "malicious").astype(int).values
     groups = features_df[group_col].values
     names = [name_bag(graphs[u]) for u in features_df[unit_col]]
     ctx = [{c: float(v) for c, v in zip(context_cols, row)} for row in features_df[context_cols].values]
     both = [{**a, **b} for a, b in zip(names, ctx)]
-    preds = {k: grouped_scores(X, y, groups, n_splits) for k, X in
+    preds = {k: grouped_scores(X, y, groups, n_splits, model=model) for k, X in
              [("names", names), ("context", ctx), ("both", both)]}
     table = pd.DataFrame([dict(model=k, **summarize(y, p)) for k, p in preds.items()])
     comps = []
